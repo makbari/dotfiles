@@ -1,36 +1,29 @@
 #!/usr/bin/env bash
-
-FD_BIN=$(command -v fdfind || command -v fd)
+# Pick a file under ~/projects; open it in nvim in a new window of its project session.
+FD_BIN=$(command -v fd || command -v fdfind)
 
 if [[ $# -eq 1 ]]; then
-    selected=$1
+    selected=$(realpath "$1")
 else
-    selected=$($FD_BIN --type f --hidden --exclude .git . ~/projects | fzf)
+    selected=$("$FD_BIN" --type f --hidden --exclude .git . ~/projects | fzf)
 fi
+[[ -z $selected ]] && exit 0
 
-if [[ -z $selected ]]; then
-    exit 0
+file_dir=$(dirname "$selected")
+# project = git root; else the top dir under ~/projects; else the file's dir
+root=$(git -C "$file_dir" rev-parse --show-toplevel 2>/dev/null)
+if [[ -z $root ]]; then
+    rel=${file_dir#"$HOME/projects/"}
+    if [[ $rel != "$file_dir" ]]; then root="$HOME/projects/${rel%%/*}"; else root=$file_dir; fi
 fi
+name=$(basename "$root" | tr .: __)  # same naming as tmux-sessionizer
 
-selected_dir=$(dirname "$selected")
-selected_name=$(basename "$selected_dir" | tr . _)
-
-tmux_running=$(pgrep tmux)
-
-if [[ -z $TMUX ]] && [[ -z $tmux_running ]]; then
-    tmux new-session -s "$selected_name" -c "$selected_dir" "nvim $selected; zsh"
-    exit 0
-fi
-
-if ! tmux has-session -t="$selected_name" 2> /dev/null; then
-    # We create the session and open the specific file in nvim
-    tmux new-session -ds "$selected_name" -c "$selected_dir" "nvim $selected"
-else
-    :
-fi
+# window 1 is a shell in the project root, so quitting nvim keeps the session
+tmux has-session -t="$name" 2>/dev/null || tmux new-session -ds "$name" -c "$root"
+tmux new-window -t "=$name:" -c "$file_dir" nvim "$selected"
 
 if [[ -z $TMUX ]]; then
-    tmux attach-session -t "$selected_name"
+    tmux attach-session -t "=$name"
 else
-    tmux switch-client -t "$selected_name"
+    tmux switch-client -t "=$name"
 fi
