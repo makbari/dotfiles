@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
+# Live ripgrep in the git root (or the current dir, or $1); Enter opens the match in nvim.
+cd "${1:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}" || exit 1
+BAT=$(command -v bat || command -v batcat)
 RG_PREFIX="rg --column --line-number --no-heading --color=always --smart-case"
-FZF_DEFAULT_COMMAND="$RG_PREFIX ''" \
-    fzf --ansi --disabled \
-    --bind "change:reload:$RG_PREFIX {q} || true" \
+# empty stdin + reload only for a non-empty query: nothing is listed before you type
+: | fzf --ansi --disabled \
+    --bind "change:reload:[ -n {q} ] && $RG_PREFIX {q} || true" \
     --delimiter ':' \
-    --preview 'batcat --color=always {1} --highlight-line {2}' \
+    --preview "$BAT --color=always {1} --highlight-line {2}" \
     --preview-window 'up,60%,border-bottom,+{2}+3/3,~3' \
     --bind 'enter:become(nvim {1} +{2})'
