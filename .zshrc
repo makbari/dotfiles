@@ -1,5 +1,5 @@
 # Add deno completions to search path
-if [[ ":$FPATH:" != *":/home/moha/.zsh/completions:"* ]]; then export FPATH="/home/moha/.zsh/completions:$FPATH"; fi
+if [[ ":$FPATH:" != *":/Users/moha/.zsh/completions:"* ]]; then export FPATH="/Users/moha/.zsh/completions:$FPATH"; fi
 # Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
 # Initialization code that may require console input (password prompts, [y/n]
 # confirmations, etc.) must go above this block; everything else may go below.
@@ -8,13 +8,13 @@ if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]
 fi
 
 # If you come from bash you might have to change your $PATH.
-# export PATH=$HOME/bin:/usr/local/bin:$PATH
+# export PATH=$HOME/bin:$HOME/.local/bin:/usr/local/bin:$PATH
 
-# Path to your oh-my-zsh installation.
+# Path to your Oh My Zsh installation.
 export ZSH="$HOME/.oh-my-zsh"
 
 # Set name of the theme to load --- if set to "random", it will
-# load a random theme each time oh-my-zsh is loaded, in which case,
+# load a random theme each time Oh My Zsh is loaded, in which case,
 # to know which specific one was loaded, run: echo $RANDOM_THEME
 # See https://github.com/ohmyzsh/ohmyzsh/wiki/Themes
 ZSH_THEME="powerlevel10k/powerlevel10k"
@@ -84,7 +84,6 @@ plugins=(
 	zsh-autosuggestions
 	zsh-syntax-highlighting
 )
-
 source $ZSH/oh-my-zsh.sh
 
 # User configuration
@@ -98,79 +97,60 @@ source $ZSH/oh-my-zsh.sh
 # if [[ -n $SSH_CONNECTION ]]; then
 #   export EDITOR='vim'
 # else
-#   export EDITOR='mvim'
+#   export EDITOR='nvim'
 # fi
 
 # Compilation flags
-# export ARCHFLAGS="-arch x86_64"
+# export ARCHFLAGS="-arch $(uname -m)"
 
-# Set personal aliases, overriding those provided by oh-my-zsh libs,
-# plugins, and themes. Aliases can be placed here, though oh-my-zsh
-# users are encouraged to define aliases within the ZSH_CUSTOM folder.
+# Set personal aliases, overriding those provided by Oh My Zsh libs,
+# plugins, and themes. Aliases can be placed here, though Oh My Zsh
+# users are encouraged to define aliases within a top-level file in
+# the $ZSH_CUSTOM folder, with .zsh extension. Examples:
+# - $ZSH_CUSTOM/aliases.zsh
+# - $ZSH_CUSTOM/macos.zsh
 # For a full list of active aliases, run `alias`.
 #
 # Example aliases
 # alias zshconfig="mate ~/.zshrc"
 # alias ohmyzsh="mate ~/.oh-my-zsh"
+export PATH="/opt/homebrew/bin:$PATH"
 
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
-# export PATH="$HOME/.pyenv/bin:$PATH"
-# eval "$(pyenv init --path)"
-# eval "$(pyenv virtualenv-init -)"
-# export PYENV_ROOT="$HOME/.pyenv"
-# command -v pyenv >/dev/null || export PATH="$PYENV_ROOT/bin:$PATH"
-# eval "$(pyenv init -)"
-
-
 export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+source $(brew --prefix nvm)/nvm.sh
+eval "$(pyenv init --path)"
+. "/Users/moha/.deno/env"
+# Initialize zsh completions (added by deno install script)
+autoload -Uz compinit
+compinit
+
+# Start Tmux automatically unless inside an existing session
+# if [[ -z "$TMUX" ]]; then
+#   exec tmux
+# fi
+
+alias ld="lazydocker"
+alias lg="lazygit"
 
 
-# export DENO_INSTALL="/home/moha/.deno"
-# export PATH="$DENO_INSTALL/bin:$PATH"
 
-alias tmux="TERM=screen-256color-bce tmux"
+# bun completions
+[ -s "/Users/moha/.bun/_bun" ] && source "/Users/moha/.bun/_bun"
 
-[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
-# For Zsh
-fzf-history-widget() {
-  local selected=$(history -n 1 | fzf --height 40% --reverse --tac)
-  if [[ -n "$selected" ]]; then
-    zle -U "$selected"
-  fi
-  zle reset-prompt
-}
-zle -N fzf-history-widget
-bindkey '^r' fzf-history-widget
-export PATH="$PATH:/opt/nvim-linux64/bin"
+# bun
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"
 
-# pnpm
-export PNPM_HOME="/home/moha/.local/share/pnpm"
-case ":$PATH:" in
-  *":$PNPM_HOME:"*) ;;
-  *) export PATH="$PNPM_HOME:$PATH" ;;
-esac
-# pnpm end
-#
+# bun
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"
+eval "$(direnv hook zsh)"
+export PATH="$HOME/.local/bin:$PATH"
+alias cl="claude --dangerously-skip-permissions"
+eval "$(zoxide init zsh)"
 
-alias lg=lazygit
-. "/home/moha/.deno/env"
 
-# Rust environment variables
-export RUSTUP_HOME="$HOME/.rustup"
-export CARGO_HOME="$HOME/.cargo"
-
-# Add Cargo's bin directory to PATH
-export PATH="$CARGO_HOME/bin:$PATH"
-alias nv='nvim .\' 
-alias please=sudo
-alias ld=lazydocker
-export EDITOR=nvim
-export NOTE_HOME=projects/nvim
-export AWS_PROFILE=personal
-# Go environment setup
-export PATH=$PATH:/usr/local/go/bin
-export GOPATH=$HOME/projects/go
-export PATH=$PATH:$GOPATH/bin
+# dotfiles scripts
+export PATH="$HOME/.local/bin/scripts:$PATH"
